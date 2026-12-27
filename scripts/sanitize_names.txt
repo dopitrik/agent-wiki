@@ -1,0 +1,13 @@
+# agent-wiki - real-name patterns banned from agent-facing content
+# (PLAN_DRAFT.md 4.3). One pattern per line; lines starting with '#' are
+# comments. This file is config, not content: it is the only place where a
+# blocked name may appear, and scripts/sanitize.py never scans it.
+#
+# Add one line per pattern (regex or literal). Use \b...\b word boundaries
+# to avoid false positives (e.g. a first name that appears inside place
+# names). Never list personal data anywhere else in the repository.
+#
+# Template (uncomment and extend as needed):
+#   \bSurname\b
+#
+\bAdrian\b

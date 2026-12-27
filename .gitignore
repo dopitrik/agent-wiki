@@ -1,0 +1,17 @@
+# MkDocs build output (also the Pages artifact source)
+site/
+site-pr/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Environments and secrets — never committed (see scripts/sanitize.py)
+.env
+.env.*
+.venv/
+venv/
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db

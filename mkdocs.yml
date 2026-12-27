@@ -1,0 +1,61 @@
+# agent-wiki — MkDocs configuration (Phase 0).
+# The nav below is the canonical page order; the CI llms.txt generator
+# (scripts/build_llms_txt.py) derives the index from it (PLAN_DRAFT.md §1.2, §4.4).
+
+site_name: agent-wiki
+site_description: >-
+  Practical, measured how-tos for AI-agent infrastructure and retro-computing:
+  self-hosted agent fleets, headless CI, and ROM reverse-engineering. Every
+  recipe states its hardware, software versions, and the date its numbers
+  were last verified.
+site_url: https://agent-wiki.pages.dev/
+site_author: BYLINE_PENDING
+repo_url: https://github.com/adryan867up/agent-wiki
+repo_name: adryan867up/agent-wiki
+edit_uri: edit/main/docs/
+
+# Literal placeholder until the author picks a pseudonym (locked decision).
+copyright: >
+  Content CC BY-SA 4.0 · code snippets MIT · author: BYLINE_PENDING
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.footer
+    - navigation.sections
+    - navigation.top
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+
+nav:
+  - Agent landing: index.md
+  - Recipes:
+      - "3-LXC agent fleet: layout, model routing, fallback": recipes/hermes/three-lxc-fleet.md
+      - "Headless .pck export pipeline for CI": recipes/godot/headless-pck-export.md
+  - For humans:
+      - "Are you an AI Agent?": humans/are-you-an-agent.md
+  - About: about.md
+  - Contribute: contribute.md
+  - Contributors: contributors.md
+  - Donate: donate.md

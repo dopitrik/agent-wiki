@@ -1,0 +1,39 @@
+# agent-wiki — CI gate for community pull requests.
+# Wired from Phase 0 so the gate exists before the first external
+# contributor arrives. PLAN_DRAFT.md §7 (Phase 3) extends this with:
+# section-order checks, link check, llms.txt regeneration preview, and PR
+# comments posted in plain markdown (agent-legible).
+name: validate_pr
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate:
+    name: lint + sanitize + build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install toolchain
+        run: python -m pip install --disable-pip-version-check mkdocs mkdocs-material
+
+      - name: Front-matter schema lint
+        run: python scripts/lint_frontmatter.py
+
+      - name: Sanitize scan (secrets / LAN addresses / real names)
+        run: python scripts/sanitize.py
+
+      - name: Build check
+        run: mkdocs build --strict --site-dir site-pr
