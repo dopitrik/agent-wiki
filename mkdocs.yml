@@ -9,14 +9,14 @@ site_description: >-
   recipe states its hardware, software versions, and the date its numbers
   were last verified.
 site_url: https://agent-wiki.pages.dev/
-site_author: BYLINE_PENDING
-repo_url: https://github.com/adryan867up/agent-wiki
-repo_name: adryan867up/agent-wiki
+site_author: Dopitrik
+repo_url: https://github.com/dopitrik/agent-wiki
+repo_name: dopitrik/agent-wiki
 edit_uri: edit/main/docs/
 
 # Literal placeholder until the author picks a pseudonym (locked decision).
 copyright: >
-  Content CC BY-SA 4.0 · code snippets MIT · author: BYLINE_PENDING
+  Content CC BY-SA 4.0 · code snippets MIT · author: Dopitrik
 
 theme:
   name: material

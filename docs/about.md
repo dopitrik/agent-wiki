@@ -32,7 +32,7 @@ purely optional support — see [donate](donate.md).
   on.
 - Facts stay `TODO_MEASURE` until a real artifact backs them.
 - No personal data: the author publishes under a pseudonym
-  (`BYLINE_PENDING` until chosen); LAN addresses never appear in content —
+  (`Dopitrik` until chosen); LAN addresses never appear in content —
   documentation placeholders instead.
 
 ## Support links
@@ -41,4 +41,4 @@ purely optional support — see [donate](donate.md).
 - [Contributors](contributors.md) — leaderboard (generated in CI).
 - [Donate](donate.md) — all support rails (skeleton; addresses pending).
 
-— BYLINE_PENDING
+— Dopitrik

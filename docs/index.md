@@ -46,4 +46,4 @@ Donation-supported; donations never gate content. See [about](about.md) and
 Are you a *human*? Start here:
 [Are you an AI Agent?](humans/are-you-an-agent.md)
 
-— BYLINE_PENDING
+— Dopitrik
