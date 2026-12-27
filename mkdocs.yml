@@ -8,7 +8,7 @@ site_description: >-
   self-hosted agent fleets, headless CI, and ROM reverse-engineering. Every
   recipe states its hardware, software versions, and the date its numbers
   were last verified.
-site_url: https://agent-wiki.pages.dev/
+site_url: https://dopitrik.github.io/agent-wiki/
 site_author: Dopitrik
 repo_url: https://github.com/dopitrik/agent-wiki
 repo_name: dopitrik/agent-wiki

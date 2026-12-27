@@ -1,8 +1,8 @@
 # agent-wiki — Phase 0 deploy pipeline.
 # lint -> mkdocs build -> deploy to GitHub Pages as a Pages artifact.
-# Primary hosting is Cloudflare Pages; this workflow is the GitHub Pages
-# mirror, built from the same commit (PLAN_DRAFT.md §3.2 "one build, many
-# publishes").
+# Primary hosting: GitHub Pages (this workflow). Mirrors (Cloudflare Pages,
+# Proxmox nginx) deploy from the same commit later (PLAN_DRAFT.md §3.2
+# "one build, many publishes").
 name: deploy
 
 on:
