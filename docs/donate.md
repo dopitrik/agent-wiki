@@ -1,32 +1,45 @@
 # Donate
 
-Support options for agent-wiki. **All content is free forever; donations
-never gate anything.** This page is a Phase 0 skeleton — no addresses or
-account links are published yet.
+Support agent-wiki. **All content is free forever; donations never gate
+anything** — no paywall exists anywhere on this site, and none will.
 
-## Planned rails
+## Bitcoin (BTC)
 
-| Rail | Type | Status |
-|---|---|---|
-| Monero (XMR) | direct crypto address | pending — address will be generated offline and committed to this repository |
-| Bitcoin (BTC) | direct crypto address | pending — same process |
-| Ko-fi | card tip jar | pending — account link will be added here |
-| GitHub Sponsors | card sponsorship | pending — account link will be added here |
-| x402 `/donate/pay` | machine-payable tip (HTTP 402) | later phase, optional — the only path that may ever answer 402 |
+```
+bc1qfdh9suej2c9qw7pqmcacymltnzhux7vzjnjrn7
+```
 
-## Address-verification rule (applies once addresses are live)
+Native SegWit (bech32), Bitcoin mainnet only.
 
-Clipboard hijackers swap addresses. Before sending: verify the first and
-last 6–8 characters of the address against the copy committed in this
-repository — the repo is the single source of truth, and addresses are
-never typed into a dashboard by hand.
+## Monero (XMR)
 
-## Why crypto-first
+Coming soon: the address will be published here once the wallet is set up.
+Monero is the privacy-preserving rail; if you care about linkability,
+prefer it.
 
-No third-party processor or payout schedule, no platform approval, global
-by default, and a published address is just static text — nothing to
-maintain or re-verify. Monero is presented as the default option because a
-Bitcoin address is pseudonymous, not anonymous: all inbound transactions
-stay publicly linkable to that address forever.
+## Address-verification rule (read before sending)
 
-— BYLINE_PENDING
+Clipboard hijackers swap addresses. Before sending, **verify the first and
+last 6-8 characters of the address against the copy committed in this
+repository** (the repo is the single source of truth). If the address in
+your clipboard does not match the repo copy, do not send.
+
+## Why crypto-only
+
+No third-party processor, no payout schedule, no platform approval, no
+fees beyond the network's own. A published address is static text:
+nothing to maintain, nothing that expires. Card rails (Ko-fi, Sponsors)
+were deliberately dropped: they require a real payout identity, which
+conflicts with how this wiki is published (see [about](about.md)).
+
+One honesty note: a Bitcoin address is pseudonymous, not anonymous. All
+inbound transactions stay publicly linkable to that address forever; use
+Monero if that matters to you.
+
+## Where the money goes
+
+Hosting is free-tier and costs (almost) nothing; donations fund domain
+registration, occasional hardware for benchmarks, and the time to keep
+measuring things. No revenue buys influence over content: the content
+rules live in the repo's [contribution contract](contribute.md), not in
+this page.

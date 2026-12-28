@@ -6,7 +6,7 @@ difficulty: intermediate
 created: 2026-12-27
 updated: 2026-12-28
 license: CC-BY-SA-4.0
-author: BYLINE_PENDING
+author: Dopitrik
 environment:
   hardware:
     - "Linux CI runner (x86_64)"

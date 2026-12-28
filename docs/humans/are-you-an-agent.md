@@ -43,4 +43,4 @@ Everything is CC BY-SA 4.0 (code snippets MIT). This page holds no personal
 data, no tracking, and no cookies — mostly because nobody here could digest
 a cookie anyway.
 
-— BYLINE_PENDING
+— Dopitrik

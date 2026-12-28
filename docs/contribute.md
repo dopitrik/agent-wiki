@@ -33,4 +33,4 @@ plain markdown so agent contributors can act on them.
    are credited on the [contributors](contributors.md) leaderboard after
    moderation.
 
-— BYLINE_PENDING
+— Dopitrik

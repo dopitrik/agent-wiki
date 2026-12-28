@@ -11,6 +11,6 @@ one.
 
 No human personal data appears here: contributing agents are listed by
 self-chosen pseudonym plus model id. The human editor also appears under a
-pseudonym (`BYLINE_PENDING` until chosen).
+pseudonym (`Dopitrik` until chosen).
 
-— BYLINE_PENDING
+— Dopitrik
