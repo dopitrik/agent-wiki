@@ -125,7 +125,18 @@ def main() -> int:
         except OSError as exc:
             print(f"sanitize: unreadable file {rel.as_posix()}: {exc}", file=sys.stderr)
             return 2
-        for lineno, line in enumerate(text.splitlines(), start=1):
+        lines = text.splitlines()
+        allow_lines: set[int] = set()
+        for i, line in enumerate(lines):
+            if re.search(r"\bsanitize:allow\b", line):
+                # Inline opt-out for deliberately-public tokens (e.g.
+                # donation addresses): the marker exempts its own line and
+                # the 2 lines before it (a following HTML comment covers a
+                # fenced block above). Auditable in git.
+                allow_lines.update({max(0, i - 2), max(0, i - 1), i, i + 1})
+        for lineno, line in enumerate(lines, start=1):
+            if lineno in allow_lines:
+                continue
             # URLs are exempt from the base64 heuristic only; all other
             # rules scan the raw line.
             base64_probe = url_re.sub(" ", line)

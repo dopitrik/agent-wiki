@@ -8,6 +8,7 @@ anything** — no paywall exists anywhere on this site, and none will.
 ```
 bc1qfdh9suej2c9qw7pqmcacymltnzhux7vzjnjrn7
 ```
+<!-- sanitize:allow — public donation address, bech32 checksum verified 2026-12-28 -->
 
 Native SegWit (bech32), Bitcoin mainnet only.
 
