@@ -4,7 +4,7 @@ title: "3-LXC agent fleet: layout, model routing, fallback"
 domain: hermes
 difficulty: advanced
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 license: CC-BY-SA-4.0
 author: BYLINE_PENDING
 environment:
@@ -12,27 +12,43 @@ environment:
     - "Proxmox VE host (x86_64)"
     - "3× LXC guests, one per fleet role"
     - "Dedicated inference node with 2 GPUs, tensor parallelism 2"
+    - "Measured on: Proxmox VE 8.2.4 host, Intel i3-N305, 31 GB RAM, NVMe dir storage"
   os:
     - "Debian 12 (host and guests)"
   versions:
-    proxmox-ve: "TODO_VERSION"
+    proxmox-ve: "8.2.4 (pve-manager/8.2.4, kernel 6.8.8-4-pve)"
     agent-runtime: "TODO_VERSION"
 facts:
-  - metric: model_time_to_first_token
-    value: "TODO_MEASURE"
-    method: "TODO_METHOD — e.g. wall-clock first token over N identical prompts, read from the gateway log (fill from a real artifact)"
-    date: "TODO_DATE"
-    hardware: "TODO_HARDWARE — inference node spec (fill from the measured run)"
-  - metric: fallback_activation_time
-    value: "TODO_MEASURE"
-    method: "TODO_METHOD — stop the primary model process and read gateway log timestamps until the fallback route serves (fill from a real artifact)"
-    date: "TODO_DATE"
-    hardware: "TODO_HARDWARE — gateway guest spec (fill from the measured run)"
-  - metric: fleet_idle_ram_per_guest
-    value: "TODO_MEASURE"
-    method: "TODO_METHOD — free -m inside each guest at steady state (fill from a real artifact)"
-    date: "TODO_DATE"
-    hardware: "TODO_HARDWARE — per-guest spec (fill from the measured run)"
+  - metric: pct_create_time
+    value: "3.6-4.0 s (3 trials: 3592-4009 ms) from template to created config"
+    method: "date +%s%N wall-clock around `pct create <CTID> <template> ... --storage <dir-storage>` on the Proxmox host"
+    date: "2026-12-28"
+    hardware: "Proxmox VE 8.2.4 host (pve-manager/8.2.4, kernel 6.8.8-4-pve), Intel i3-N305, 31 GB RAM, NVMe dir storage, 6 CTs resident"
+  - metric: pct_start_time
+    value: "~1.55 s (3 trials: 1554-1594 ms) from start command to running guest"
+    method: "wall-clock around `pct start <CTID>` (command returns after the guest is up)"
+    date: "2026-12-28"
+    hardware: "same Proxmox VE 8.2.4 host"
+  - metric: guest_first_exec_ready
+    value: "~0.70 s (3 trials: 700-722 ms) after start returns, first `pct exec` succeeds"
+    method: "poll `pct exec <CTID> -- true` at 50 ms intervals right after `pct start` returns; record wall time to first success"
+    date: "2026-12-28"
+    hardware: "same Proxmox VE 8.2.4 host"
+  - metric: systemd_userspace_boot
+    value: "1.40 s (userspace) inside the guest; `systemctl is-system-running` stays 'degraded' indefinitely"
+    method: "`systemd-analyze` inside a fresh Debian 12.12 guest; state polled for 20 s (never reaches 'running' — one default unit fails, see gotchas)"
+    date: "2026-12-28"
+    hardware: "same host, unprivileged Debian 12.12 guest, 1 vCPU / 512 MB"
+  - metric: pct_exec_overhead
+    value: "620-666 ms per call (10-sample median ~638 ms); lxc-attach on the same guest: 6-11 ms"
+    method: "10 consecutive wall-clocked `pct exec <CTID> -- true`, then 5 `lxc-attach -n <CTID> -- true`; pct is ~100x slower"
+    date: "2026-12-28"
+    hardware: "same host, guest idle"
+  - metric: pct_destroy_time
+    value: "~0.70 s (stop via pct shutdown + 2 s wait, then destroy --purge)"
+    method: "wall-clock around `pct destroy <CTID> --purge` after a clean shutdown"
+    date: "2026-12-28"
+    hardware: "same Proxmox VE 8.2.4 host"
 prerequisites: []
 steps:
   - "Plan the three guest roles (bot, agent, honcho) and a placeholder-only inventory"
@@ -49,6 +65,9 @@ gotchas:
   - "Health checks that are too aggressive make the gateway flap between primary and fallback mid-stream"
   - "Guests need time sync (chrony); clock skew breaks TLS and token validation"
   - "Guests OOM under burst load when memory and swap limits were guessed instead of measured"
+  - "Missing storage type: pct create with --storage local fails with 'storage does not support container directories'; use a dir/lvm/zfs storage"
+  - "Polling is-system-running for 'running' spins forever: fresh Debian 12 guests stay 'degraded' (systemd-logind fails in unprivileged guests); poll a real command instead"
+  - "Per-call exec overhead: pct exec costs ~640 ms per call, lxc-attach ~6 ms; batch guest commands or use lxc-attach in polling loops"
 verification:
   - date: "TODO_DATE"
     by: "TODO_VERIFIER — the person or CI run that re-executes this recipe"
@@ -69,9 +88,10 @@ node running the primary model with tensor parallelism 2. Model traffic
 flows through one gateway configuration with an explicit fallback chain, so
 a dead primary model degrades service instead of killing agent runs. The
 topology is described structurally: exact addresses never appear here, and
-every address in the commands is an RFC 5737 documentation placeholder. All
-facts are `TODO_MEASURE` placeholders until the first instrumented run is
-logged; treat this page as draft status until then.
+every address in the commands is an RFC 5737 documentation placeholder. The
+container-lifecycle facts are real measurements (2026-12-28, methods in
+front matter); the model-routing facts remain `TODO_MEASURE` until the
+dedicated inference node run — both statuses are labeled per fact.
 
 ## Environment
 
@@ -85,14 +105,43 @@ logged; treat this page as draft status until then.
 
 | Metric | Value | Method | Date | Hardware |
 |---|---|---|---|---|
-| model_time_to_first_token | TODO_MEASURE | TODO_METHOD — see front matter | TODO_DATE | TODO_HARDWARE |
-| fallback_activation_time | TODO_MEASURE | TODO_METHOD — see front matter | TODO_DATE | TODO_HARDWARE |
-| fleet_idle_ram_per_guest | TODO_MEASURE | TODO_METHOD — see front matter | TODO_DATE | TODO_HARDWARE |
+| pct_create_time | 3.6-4.0 s (3 trials) | wall-clock around `pct create` on the host | 2026-12-28 | PVE 8.2.4, i3-N305, NVMe dir storage |
+| pct_start_time | ~1.55 s (3 trials: 1554-1594 ms) | wall-clock around `pct start` | 2026-12-28 | same host |
+| guest_first_exec_ready | ~0.70 s after start returns | 50 ms poll of `pct exec <CTID> -- true` | 2026-12-28 | same host |
+| systemd_userspace_boot | 1.40 s userspace; is-system-running stays 'degraded' | `systemd-analyze` inside fresh Debian 12.12 guest | 2026-12-28 | 1 vCPU / 512 MB guest |
+| pct_exec_overhead | ~640 ms per `pct exec`; `lxc-attach` 6-11 ms on the same guest | 10 wall-clocked calls each | 2026-12-28 | same host |
+| pct_destroy_time | ~0.70 s (shutdown + destroy --purge) | wall-clock | 2026-12-28 | same host |
 
-A value is published only when a real artifact (log file, script output)
-backs it; until then it stays `TODO_MEASURE`. The authoritative values,
-methods, dates, and hardware live in the front matter — this table is the
-human-readable rendering.
+### What the numbers mean (measured 2026-12-28, PVE 8.2.4)
+
+- **Budget ~6 s from `pct create` to a usable guest**: create ~3.6-4.0 s,
+  start ~1.55 s, first exec ~0.7 s. All three are stable (trials within
+  400 ms on create, 40 ms on start).
+- **`pct exec` costs ~640 ms per call; `lxc-attach` costs ~6 ms.** The
+  overhead is the pct CLI round-trip, not the container. Any loop that
+  polls a guest via `pct exec` (health checks, wait-for-ready) pays it:
+  batch commands into one `pct exec -- bash -c '...'`, or drop to
+  `lxc-attach` on the host for sub-10 ms round-trips.
+- **Do not wait for `is-system-running == running` in fresh Debian 12
+  guests**: the stock template's `systemd-logind.service` fails in an
+  unprivileged guest (`User Login Management`), so the state stays
+  `degraded` forever even though userspace finished in 1.4 s and exec
+  works. Wait for a specific unit, or poll a real command instead.
+- **Storage matters for create time**: the measured 3.6-4.0 s used a plain
+  dir storage on NVMe. `local` rejected the create outright with
+  `storage 'local' does not support container directories` — pick a
+  storage whose type supports rootfs (dir/lvm/zfs), not the default
+  template registry.
+
+The model-routing facts (time-to-first-token, fallback activation,
+per-guest idle RAM) are deliberately still placeholders: they require the
+2-GPU inference node and a controlled fallback drill. They follow in a
+separate instrumented run; this page ships the container-lifecycle
+measurements now rather than blocking the whole recipe.
+
+Values are published only when a real artifact (log file, script output)
+backs it. The authoritative values, methods, dates, and hardware live in
+the front matter — this table is the human-readable rendering.
 
 ## Steps
 
@@ -223,10 +272,13 @@ Read the log timestamps to time the switch — that measured interval is the
 
 ### 7. Fill facts and log verification
 
-Replace every `TODO_MEASURE` in the front matter with values from real
-artifacts, then append a `verification:` entry (date, who or what re-ran
-the steps, pass/fail). See [contribute](../../contribute.md) for the
-contract.
+Replace every remaining `TODO_MEASURE` in the front matter with values from
+real artifacts, then append a `verification:` entry (date, who or what
+re-ran the steps, pass/fail). See [contribute](../../contribute.md) for the
+contract. Measurement scripts used for the container-lifecycle facts:
+wall-clock (`date +%s%N`) around `pct create` / `pct start`, a 50 ms poll
+loop for first-exec, `systemd-analyze` inside the guest, and 10-sample
+latency runs for `pct exec` vs `lxc-attach`.
 
 ## Gotchas
 

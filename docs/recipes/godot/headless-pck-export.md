@@ -4,39 +4,46 @@ title: "Headless .pck export pipeline for CI"
 domain: godot
 difficulty: intermediate
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 license: CC-BY-SA-4.0
 author: BYLINE_PENDING
 environment:
   hardware:
     - "Linux CI runner (x86_64)"
+    - "Measured on: Intel i3-N305 mini-PC, LXC guest with 6 vCPU / 8 GB RAM"
   os:
     - "Debian 12"
     - "Ubuntu 24.04"
   versions:
     godot: "4.4.1-stable"
 facts:
-  - metric: export_wall_time_clean
-    value: "TODO_MEASURE"
-    method: "TODO_METHOD — e.g. hyperfine --runs 10 around the export command with a wiped .godot cache (fill from a real artifact)"
-    date: "TODO_DATE"
-    hardware: "TODO_HARDWARE — CI runner spec (fill from the measured run)"
-  - metric: export_wall_time_cached
-    value: "TODO_MEASURE"
-    method: "TODO_METHOD — the same command with a warm .godot cache (fill from a real artifact)"
-    date: "TODO_DATE"
-    hardware: "TODO_HARDWARE — CI runner spec (fill from the measured run)"
-  - metric: pck_file_size
-    value: "TODO_MEASURE"
-    method: "TODO_METHOD — stat -c %s on the produced .pck (fill from a real artifact)"
-    date: "TODO_DATE"
-    hardware: "TODO_HARDWARE — the project this size belongs to (fill from the measured run)"
+  - metric: editor_mode_floor
+    value: "~5.16 s (5155-5210 ms across 16 runs, sigma < 25 ms)"
+    method: "date +%s%N wall-clock around `Godot --headless --import`, 5 consecutive runs, repeated across a session; also identical for --export-pack and for an EMPTY project (see editor_mode_floor_empty)"
+    date: "2026-12-28"
+    hardware: "Intel i3-N305 (8 cores, 1565-2992 MHz observed), LXC guest, 6 vCPU / 8 GB"
+  - metric: editor_mode_floor_empty
+    value: "~5.15 s on an empty 5-file project (identical to a 342-file project)"
+    method: "same wall-clock method on a throwaway project (project.godot only); verbose timing shows 0.9 s to doc-cache load, ~2.2 s silent gap (strace: futex 63.7% / clock_nanosleep 35.3% of syscall time), scan+layout+settings-save ~1.4 s"
+    date: "2026-12-28"
+    hardware: "Intel i3-N305, LXC guest, 6 vCPU / 8 GB"
+  - metric: run_mode_quit_time
+    value: "24 ms (empty project) / 1.18 s (342-file project with autoloads)"
+    method: "wall-clock around `Godot --headless --path <proj> --quit`, 3 runs each, variance < 2 ms"
+    date: "2026-12-28"
+    hardware: "Intel i3-N305, LXC guest, 6 vCPU / 8 GB"
+  - metric: export_pack_size
+    value: "70,832 bytes (2D game, 342 source files) / 330,368 bytes (2nd project)"
+    method: "stat -c %s on the produced .pck after --export-pack"
+    date: "2026-12-28"
+    hardware: "Intel i3-N305, LXC guest, 6 vCPU / 8 GB"
 prerequisites: []
 steps:
   - "Pin the exact Godot editor binary version in CI (no package-manager drift)"
   - "Run one headless import to populate the .godot cache before exporting"
   - "Export the pack with --export-pack using the exact preset name from export_presets.cfg"
   - "Assert exit code 0 and a non-empty .pck, then record its size"
+  - "Budget CI time by editor-mode invocation count: each pays a fixed ~5.2 s engine floor on the measured host"
   - "Cache .godot/ keyed on engine version plus project assets; wipe it on version bumps"
   - "On any failure, re-run with --verbose and record the exact error text"
 gotchas:
@@ -63,9 +70,8 @@ populate the resource cache, export the pack with `--export-pack`, then
 assert exit code and artifact size. A pack bundles project resources only,
 so export templates are not needed — which keeps the runner light. The two
 failure modes that eat CI hours are a fresh checkout without a prior import
-pass and a preset-name mismatch; both are covered below with fixes. All
-measured values are `TODO_MEASURE` placeholders until an instrumented CI
-run is recorded; treat this page as draft status until then.
+pass and a preset-name mismatch; both are covered below with fixes. All measured values above come from instrumented runs on 2026-12-28
+(methods in front matter); the summary describes the pipeline.
 
 ## Environment
 
@@ -78,13 +84,41 @@ run is recorded; treat this page as draft status until then.
 
 | Metric | Value | Method | Date | Hardware |
 |---|---|---|---|---|
-| export_wall_time_clean | TODO_MEASURE | TODO_METHOD — see front matter | TODO_DATE | TODO_HARDWARE |
-| export_wall_time_cached | TODO_MEASURE | TODO_METHOD — see front matter | TODO_DATE | TODO_HARDWARE |
-| pck_file_size | TODO_MEASURE | TODO_METHOD — see front matter | TODO_DATE | TODO_HARDWARE |
+| editor_mode_floor | ~5.16 s (5155-5210 ms, 16 runs, sigma < 25 ms) | wall-clock around `--headless --import`; identical for `--export-pack` | 2026-12-28 | i3-N305 LXC, 6 vCPU / 8 GB |
+| editor_mode_floor_empty | ~5.15 s on an empty 5-file project | same method on a throwaway project + verbose/strace breakdown | 2026-12-28 | i3-N305 LXC, 6 vCPU / 8 GB |
+| run_mode_quit_time | 24 ms (empty) / 1.18 s (342-file project) | wall-clock around `--headless --quit` | 2026-12-28 | i3-N305 LXC, 6 vCPU / 8 GB |
+| export_pack_size | 70,832 B / 330,368 B (two 2D projects) | `stat -c %s` on the produced `.pck` | 2026-12-28 | i3-N305 LXC, 6 vCPU / 8 GB |
+
+### What the numbers mean (measured 2026-12-28, Godot 4.4.1)
+
+- **Editor-mode commands have a ~5.2 s floor that has nothing to do with your
+  project.** `--headless --import`, `--headless --export-pack`, and
+  `--export-release` all cost the same on a 5-file project as on a 342-file
+  project. Verbose + strace breakdown on the empty project: ~0.9 s to load
+  `editor_doc_cache`, a ~2.2 s silent gap where strace shows futex waits
+  (63.7 % of syscall time) and 10 ms polling sleeps (35.3 %), then ~1.4 s of
+  file scan + editor layout + editor-settings save + shutdown. Do not burn
+  CI hours "optimizing" your project's import; batch multiple exports into
+  one runner job instead of paying the floor per step.
+- **Run mode is a different world:** `--headless --quit` is 24 ms on an
+  empty project and ~1.2 s on a real 342-file project (scene + autoload
+  load), variance under 2 ms across runs. Anything you can do in run mode
+  (script-driven checks, smoke tests) is 4-200x cheaper than editor mode.
+- **Preset names are load-bearing:** `--export-pack "Linux"` on a project
+  that only defines a `Web` preset fails with
+  `ERROR: Invalid export preset name: Linux.` — grep `^name=` in the
+  project's `export_presets.cfg` first.
+- **Web export output shape:** `--export-release "Web" out.html` writes the
+  HTML shell at the given path and siblings next to it (`out.wasm` 43.7 MB,
+  `out.pck`, `out.js`, audio worklet `.js`, icons). Passing a `.zip`
+  extension does not produce a zip — name the output `*.html`.
+
+All values above were produced on one host (specs in front matter); treat
+them as that host's baseline, not universal constants. Re-measure on your
+runner with the same method before comparing.
 
 Values are published only from real artifacts (CI logs, script output);
-until then they stay `TODO_MEASURE`. The front matter is authoritative;
-this table is the rendering.
+the front matter is authoritative; this table is the rendering.
 
 ## Steps
 
@@ -180,7 +214,13 @@ text into the PR or recipe — exact error strings are what agents grep for.
   version-scoped keys (step 5).
 - **Headless still costs CPU.** The first import is the expensive step on a
   cold runner — that is the number worth measuring (facts above), not just
-  the export itself.
+  the export itself. On the measured host every editor-mode invocation pays
+  a ~5.2 s fixed floor regardless of project size (see Facts); budget CI
+  time by invocation count, not project size.
+- **A missing project icon aborts export late.** A project without
+  `icon.svg` fails inside export with `ERROR: Error opening file
+  'res://icon.svg'.` after the savepack steps — add the icon or fix
+  `application/config/icon` in `project.godot` before exporting.
 
 ## Verification
 
