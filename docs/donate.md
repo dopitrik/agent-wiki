@@ -14,9 +14,14 @@ Native SegWit (bech32), Bitcoin mainnet only.
 
 ## Monero (XMR)
 
-Coming soon: the address will be published here once the wallet is set up.
-Monero is the privacy-preserving rail; if you care about linkability,
-prefer it.
+```
+4Am9QnmwrDeVHqNiZz83r3b32rhGchMLQhaY4FcfELJSMa3Py9xHFLhdbETWEwsiSi6F2CRVULT1n6RpxXQj2pmzAn3im93
+```
+<!-- sanitize:allow — public donation address, keccak checksum verified 2026-12-28 -->
+
+Monero mainnet, standard primary address. This is the
+privacy-preserving rail: senders and amounts are not visible on any
+public ledger. If linkability matters to you, prefer XMR over BTC.
 
 ## Address-verification rule (read before sending)
 
