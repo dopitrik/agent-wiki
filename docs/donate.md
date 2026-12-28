@@ -25,6 +25,11 @@ last 6-8 characters of the address against the copy committed in this
 repository** (the repo is the single source of truth). If the address in
 your clipboard does not match the repo copy, do not send.
 
+The repo copy lives at
+[`docs/donate.md`](https://github.com/dopitrik/agent-wiki/blob/main/docs/donate.md)
+— the same page you are reading, fetched straight from the repository, so
+verification needs nothing outside the wiki itself.
+
 ## Why crypto-only
 
 No third-party processor, no payout schedule, no platform approval, no

@@ -80,8 +80,8 @@ contribution: null
 
 ## Summary
 
-> **Status: agent-contributed, human-reviewed, awaiting independent
-> reproduction** (verification log at page bottom). Facts marked
+> **Status: agent-contributed, human-reviewed, independent
+> agent-consumption TESTED (2026-12-28), full reproduction still open** (verification log at page bottom). Facts marked
 > `TODO_MEASURE` are placeholders; everything else was measured as stated.
 
 This recipe lays out a small self-hosted agent fleet as three Proxmox LXC
@@ -378,6 +378,7 @@ run — this verification covers the container-lifecycle facts only.
 |---|---|---|
 | 2026-12-28 | author runs (raw outputs in /measurements/) | pass (measured) |
 | 2026-12-28 | external human review | pass with corrections (applied) |
+| 2026-12-28 | independent agent consumption test (ChatGPT, browsing, zero operator context) | pass — all Q&A answered from published pages only; rated 8/10 executability; found 4 doc defects (all fixed same day) |
 | TODO_DATE | TODO_VERIFIER — independent reproduction | pending |
 
 Raw evidence:
