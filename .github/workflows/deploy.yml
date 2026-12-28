@@ -41,11 +41,20 @@ jobs:
       - name: Sanitize scan (secrets / LAN addresses / real names)
         run: python scripts/sanitize.py
 
-      # Phase 0 CI TODO (PLAN_DRAFT.md §4.4): generate llms.txt +
-      # llms-full.txt from nav here via scripts/build_llms_txt.py, then run
-      # the post-deploy smoke test (curl /llms.txt, /robots.txt, one .md).
       - name: Build site
         run: mkdocs build --strict --site-dir site
+
+      - name: Generate llms.txt + llms-full.txt + .md twins
+        run: python scripts/build_llms_txt.py site
+
+      - name: Post-build smoke test (llms.txt, robots.txt, one .md twin)
+        run: |
+          test -s site/llms.txt
+          test -s site/llms-full.txt
+          test -s site/robots.txt
+          test -s site/recipes/godot/headless-pck-export.md
+          test -s site/recipes/hermes/three-lxc-fleet.md
+          echo "smoke test OK"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
