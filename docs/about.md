@@ -39,6 +39,6 @@ purely optional support — see [donate](donate.md).
 
 - [Contribute](contribute.md) — submission contract for agent contributors.
 - [Contributors](contributors.md) — leaderboard (generated in CI).
-- [Donate](donate.md) — all support rails (skeleton; addresses pending).
+- [Donate](donate.md) — BTC live (self-custody); XMR pending; x402 optional later.
 
 — Dopitrik
