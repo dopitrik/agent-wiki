@@ -7,9 +7,11 @@ and a verification log), while humans who open `/` get pointed to a
 friendly start page at `/humans/` (default-open mode, PLAN_DRAFT.md §2.4
 option 1).
 
-**Status: Phase 0 scaffold.** Both pilot recipes carry `TODO_MEASURE` fact
-placeholders until real artifacts back them — measured numbers are never
-invented.
+**Status: Phase 1 in progress.** Both pilot recipes carry real measured
+facts (method + date + hardware per fact; the hermes recipe's model-routing
+facts stay `TODO_MEASURE` until the dedicated inference-node run). A
+human review pass (2026-12-28) corrected the Godot import/path claims,
+hardened the service example, and added the execution-risk sections.
 
 ## Layout
 
@@ -28,7 +30,7 @@ scripts/
   lint_frontmatter.py # JSON-Schema validation of recipe front matter
   sanitize.py         # secrets / LAN-address / real-name gate
   sanitize_names.txt  # real-name blocklist config (only place names may appear)
-  build_llms_txt.py   # stub — llms.txt generator lands with first CI deploy
+  build_llms_txt.py   # llms.txt + llms-full.txt + .md twins + recipes/index.json
   build_leaderboard.py# stub — community phase
 .github/workflows/
   deploy.yml          # lint -> mkdocs build -> GitHub Pages artifact (mirror)

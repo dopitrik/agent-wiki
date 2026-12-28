@@ -80,6 +80,10 @@ contribution: null
 
 ## Summary
 
+> **Status: agent-contributed, human-reviewed, awaiting independent
+> reproduction** (verification log at page bottom). Facts marked
+> `TODO_MEASURE` are placeholders; everything else was measured as stated.
+
 This recipe lays out a small self-hosted agent fleet as three Proxmox LXC
 guests — `bot` (edge: scheduling, webhooks, cron entrypoints), `agent`
 (worker: agent runtime plus the model gateway), and `honcho` (support:
@@ -92,6 +96,18 @@ every address in the commands is an RFC 5737 documentation placeholder. The
 container-lifecycle facts are real measurements (2026-12-28, methods in
 front matter); the model-routing facts remain `TODO_MEASURE` until the
 dedicated inference node run — both statuses are labeled per fact.
+
+## Execution risk
+
+Autonomous agents: classify before you run. Mixed-risk recipe:
+
+- **Read-only:** all Fact measurements, `systemd-analyze`, `pct list`.
+- **Modifies your own infra:** guest creation (`pct create`), baseline
+  installs, the systemd unit — scope these to guests you own.
+- **Restarts services:** the fallback drill stops the primary model
+  service; run it in a maintenance window, never against live traffic.
+- **Never run against a production fleet on first pass:** rehearse on a
+  throwaway guest first (the Fact timings came from exactly that).
 
 ## Environment
 
@@ -178,6 +194,19 @@ pct create <CTID-BOT> local:vztmpl/debian-12-standard_<VERSION>_amd64.tar.zst \
 Repeat for the `agent` and `honcho` guests with their own CTIDs and
 `.12` / `.13` addresses. Notes:
 
+- **Template storage vs guest storage.** `local:vztmpl/…` is only the
+  template registry; `--rootfs` picks where the guest disk lives. The
+  measured times in the Facts table used a plain `dir` storage on NVMe
+  (`--storage nvme`); `local-lvm` (the example above) gives different
+  absolute numbers but the same ballpark. State which backend your
+  benchmark used, and do not compare numbers across backends.
+- **Outbound access is not automatic.** A Proxmox internal bridge
+  (`vmbr1` here) provides only L2 connectivity: guests with RFC 5737
+  addresses reach each other, and nothing else, until you provide a
+  gateway. The `gw=` in `--net0` must point at a real router/NAT (a
+  physical gateway, a router VM, or the host with IP forwarding +
+  masquerading). Baseline step 3 fails fast if NAT is missing
+  (`apt update` cannot resolve), which is the expected symptom.
 - `--unprivileged 1`: root inside the guest maps to an unprivileged host
   user — the default worth keeping unless a specific capability demands
   otherwise.
@@ -204,8 +233,12 @@ unit for lifecycle:
 
 ```bash
 useradd --system --home /var/lib/agent --shell /usr/sbin/nologin agent
-mkdir -p /etc/agent /var/lib/agent
-install -o agent -g agent -m 600 /dev/null /etc/agent/agent.env
+# Root owns the env file: the service manager reads EnvironmentFile before
+# dropping privileges, and the running agent must not be able to edit its
+# own secrets.
+install -o root -g root -m 600 /dev/null /etc/agent/agent.env
+# The service user owns its working directory, not root:
+install -d -o agent -g agent -m 0750 /var/lib/agent
 # fill agent.env with key=value pairs; never commit it
 ```
 
@@ -220,6 +253,14 @@ EnvironmentFile=/etc/agent/agent.env
 ExecStart=/usr/local/bin/agent --config /etc/agent/config.yaml
 Restart=on-failure
 RestartSec=5
+# Hardening: read-only system, no new privileges, private /tmp and /home.
+# Allowlist the paths the runtime actually writes (state, cache, logs) via
+# ReadWritePaths=; test with the real runtime before making them mandatory.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/agent
 
 [Install]
 WantedBy=multi-user.target
@@ -239,10 +280,17 @@ shape, never live endpoints or keys:
 
 ```yaml
 # routing shape (illustrative)
+# This is pseudocode for a generic gateway with health-checked routes;
+# adapt the schema to your gateway implementation and document its version
+# alongside this recipe. Both models run on the SAME inference node in
+# this example: the primary on the node's main serve port, the fallback
+# on a second serve instance. One machine can die only with both routes;
+# for machine-level fault tolerance, run the fallback instance on a
+# second host and list it in the inventory instead.
 routes:
   - name: primary-reasoning
     model: <primary-model-id>
-    endpoint: http://192.0.2.20:8000/v1        # 2-GPU node, tensor parallelism 2
+    endpoint: http://192.0.2.20:8000/v1        # inference node, TP2 instance
     health:
       path: /health
       interval_s: 10
@@ -250,8 +298,19 @@ routes:
     fallbacks:
       - name: fallback-reasoning
         model: <fallback-model-id>
-        endpoint: http://192.0.2.21:8000/v1    # placeholder for the smaller node
+        endpoint: http://192.0.2.20:8001/v1    # second instance, same node
 ```
+
+Gateway-behavior facts to state per implementation (the recipe consumer
+needs them, and they vary):
+
+- What counts as a failed health check (status codes, timeout length).
+- Whether fallback applies to **new requests only, or also to in-flight
+  streams**. Most gateways switch only new requests; an in-flight stream
+  that dies mid-response fails for the client. If your gateway can
+  resume streams across models, say so explicitly with a version.
+- Behavior on tool calls and context-length overflow in fallback:
+  same model family expected, or arbitrary substitute?
 
 ### 6. Drill the fallback
 

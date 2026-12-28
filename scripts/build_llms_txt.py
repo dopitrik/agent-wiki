@@ -118,6 +118,22 @@ def strip_front_matter(text: str) -> str:
     return text
 
 
+def parse_front_matter(text: str) -> dict:
+    """Minimal YAML front-matter parse; returns {} when absent/unparsable."""
+    if not text.startswith("---"):
+        return {}
+    end = text.find("\n---", 3)
+    if end == -1:
+        return {}
+    try:
+        import yaml
+
+        data = yaml.safe_load(text[3:end])
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
 def main() -> int:
     mk = load_mkdocs()
     m = re.search(r"^site_url:\s*(\S+)", mk, re.MULTILINE)
@@ -160,6 +176,7 @@ def main() -> int:
 
     # ---- llms-full.txt + .md twins ---------------------------------------
     full: list[str] = []
+    manifest: list[dict] = []
     for t in nav_titles:
         if t not in have:
             continue
@@ -170,10 +187,47 @@ def main() -> int:
         twin = SITE / p
         twin.parent.mkdir(parents=True, exist_ok=True)
         twin.write_text(raw, encoding="utf-8")
+        meta = parse_front_matter(raw)
+        is_recipe = p.startswith("recipes/")
+        entry: dict = {
+            "id": meta.get("id") or Path(p).stem,
+            "title": meta.get("title") or t,
+            "domain": meta.get("domain"),
+            "markdown": f"{base}{p}",
+            "html": f"{base}{p[:-3]}/",
+        }
+        if is_recipe:
+            facts = meta.get("facts") or []
+            placeholders = sum(
+                1 for f in facts if isinstance(f, dict) and f.get("value") == "TODO_MEASURE"
+            )
+            entry.update(
+                {
+                    "difficulty": meta.get("difficulty"),
+                    "updated": str(meta.get("updated") or ""),
+                    "facts_total": len(facts),
+                    "facts_unmeasured": placeholders,
+                    # verification status: first verification entry's status
+                    "verification": (meta.get("verification") or [{}])[0].get("status", "pending"),
+                    "license": meta.get("license"),
+                }
+            )
+        manifest.append(entry)
     (SITE / "llms-full.txt").write_text("\n".join(full), encoding="utf-8")
 
+    # ---- recipes/index.json (machine-readable manifest) -------------------
+    import json
+
+    (SITE / "recipes").mkdir(parents=True, exist_ok=True)
+    (SITE / "recipes" / "index.json").write_text(
+        json.dumps({"recipes": manifest}, indent=2) + "\n", encoding="utf-8"
+    )
+
     n_twins = sum(1 for t in nav_titles if t in have)
-    print(f"build_llms_txt: OK llms.txt + llms-full.txt + {n_twins} .md twins -> {SITE}")
+    print(
+        f"build_llms_txt: OK llms.txt + llms-full.txt + {n_twins} .md twins "
+        f"+ recipes/index.json -> {SITE}"
+    )
     return 0
 
 
