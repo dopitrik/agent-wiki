@@ -47,6 +47,9 @@ jobs:
       - name: Generate llms.txt + llms-full.txt + .md twins
         run: python scripts/build_llms_txt.py site
 
+      - name: Copy measurement evidence into the site
+        run: cp -r measurements site/measurements
+
       - name: Post-build smoke test (llms.txt, robots.txt, one .md twin)
         run: |
           test -s site/llms.txt
