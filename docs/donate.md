@@ -5,6 +5,8 @@ anything** — no paywall exists anywhere on this site, and none will.
 
 ## Bitcoin (BTC)
 
+![BTC donation QR code](assets/donate-qr-btc.png)
+
 ```
 bc1qfdh9suej2c9qw7pqmcacymltnzhux7vzjnjrn7
 ```
@@ -13,6 +15,8 @@ bc1qfdh9suej2c9qw7pqmcacymltnzhux7vzjnjrn7
 Native SegWit (bech32), Bitcoin mainnet only.
 
 ## Monero (XMR)
+
+![XMR donation QR code](assets/donate-qr-xmr.png)
 
 ```
 4Am9QnmwrDeVHqNiZz83r3b32rhGchMLQhaY4FcfELJSMa3Py9xHFLhdbETWEwsiSi6F2CRVULT1n6RpxXQj2pmzAn3im93
@@ -34,6 +38,11 @@ The repo copy lives at
 [`docs/donate.md`](https://github.com/dopitrik/agent-wiki/blob/main/docs/donate.md)
 — the same page you are reading, fetched straight from the repository, so
 verification needs nothing outside the wiki itself.
+
+The QR codes above encode exactly the addresses printed next to them
+(verified against this repository); scanning with a wallet app should show
+the same string. If a scanned result differs from the printed address in
+even one character, do not send.
 
 ## Why crypto-only
 
