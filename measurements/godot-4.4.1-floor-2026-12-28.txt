@@ -1,0 +1,15 @@
+# host: Linux 6.8.8-4-pve x86_64, cpu: Intel(R) Core(TM) i3-N305
+# binary: /opt/godot/Godot_v4.4.1-stable_linux.x86_64 (4.4.1.stable.official.49a5bc7b6)
+# project: <local-project-dir> (342 files)
+import_ms
+5202
+5160
+5157
+export_pack_ms
+5211
+5164
+5211
+quit_ms
+1179
+1175
+1174

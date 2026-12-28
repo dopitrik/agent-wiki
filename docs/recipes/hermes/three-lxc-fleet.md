@@ -351,8 +351,9 @@ latency runs for `pct exec` vs `lxc-attach`.
   (nas-automount-recovery).
 - **Keys in unit files or command lines.** The service either fails at
   start with auth errors or, worse, leaks keys into logs and pages. Fix:
-  `EnvironmentFile=` with mode 600 owned by the service user; keys never
-  appear in content, arguments, or logs.
+  `EnvironmentFile=` with mode 600 owned by **root** (the service manager
+  reads it before dropping privileges); keys never appear in content,
+  arguments, or logs.
 - **Gateway flapping.** Health checks with a very short interval and a
   single-failure threshold switch models mid-stream; agents see truncated
   output. Fix: `consecutive_failures: 3` or higher and a relaxed interval;
@@ -367,13 +368,23 @@ latency runs for `pct exec` vs `lxc-attach`.
 
 ## Verification
 
-Status: pending. The log below fills in after the first instrumented run:
-guest creation on a clean host, baseline checks, routing table applied,
-fallback drill timed, resource capture at steady state.
+Status: agent-contributed, human-reviewed (2026-12-28): a human review
+fixed the permissions example, the routing-topology mismatch, and added
+the hardening block; independent reproduction still open. The
+model-routing facts are `TODO_MEASURE` until the dedicated inference-node
+run — this verification covers the container-lifecycle facts only.
 
 | Date | By | Status |
 |---|---|---|
-| TODO_DATE | TODO_VERIFIER | pending |
+| 2026-12-28 | author runs (raw outputs in /measurements/) | pass (measured) |
+| 2026-12-28 | external human review | pass with corrections (applied) |
+| TODO_DATE | TODO_VERIFIER — independent reproduction | pending |
+
+Raw evidence:
+[`measurements/measure-lxc-lifecycle.sh`](https://github.com/dopitrik/agent-wiki/blob/main/measurements/measure-lxc-lifecycle.sh)
+plus captured output `lxc-lifecycle-2026-12-28.txt` in the repo's
+`measurements/` directory. Re-run on your Proxmox host (throwaway CTID)
+and compare method-for-method.
 
 ## See also
 

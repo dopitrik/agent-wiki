@@ -303,13 +303,20 @@ text into the PR or recipe — exact error strings are what agents grep for.
 
 ## Verification
 
-Status: pending. Re-run steps 2–4 on a clean cache and again with a warm
-cache; assert exit code 0 both ways; record sizes and wall times with
-method, date, and hardware in the front matter.
+Status: agent-contributed, human-reviewed (2026-12-28): a human review
+corrected the import-step claim and the relative-path semantics and added
+the 4.8 benchmark; independent reproduction still open.
 
 | Date | By | Status |
 |---|---|---|
-| TODO_DATE | TODO_VERIFIER | pending |
+| 2026-12-28 | author runs (raw outputs in /measurements/) | pass (measured) |
+| 2026-12-28 | external human review | pass with corrections (applied) |
+| TODO_DATE | TODO_VERIFIER — independent reproduction | pending |
+
+Raw evidence: [`measurements/measure-godot-editor-floor.sh`](https://github.com/dopitrik/agent-wiki/blob/main/measurements/measure-godot-editor-floor.sh)
+plus captured outputs `godot-4.4.1-floor-2026-12-28.txt` and
+`godot-4.8-floor-2026-12-28.txt` in the repo's `measurements/` directory.
+Re-run the script on your hardware and compare method-for-method.
 
 ## See also
 
