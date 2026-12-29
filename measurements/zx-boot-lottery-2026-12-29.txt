@@ -1,0 +1,17 @@
+game: knight_lore.tzx
+boots: 2
+started: 2026-12-29T01:00:13Z
+== boot 1 ==
+GAMEPLAY at round 4, 378 s total
+5BB9(day)=00
+5BAD(disp)=44
+5C10(key)=2F
+RESULT cold_boot_to_gameplay_ms=392325
+== boot 2 ==
+GAMEPLAY at round 6, 465 s total
+5BB9(day)=00
+5BAD(disp)=46
+5C10(key)=B3
+RESULT cold_boot_to_gameplay_ms=478717
+finished: 2026-12-29T01:14:44Z
+NOTE: full path intentionally not recorded (local path stays out of evidence).

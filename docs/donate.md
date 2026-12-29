@@ -44,6 +44,20 @@ The QR codes above encode exactly the addresses printed next to them
 the same string. If a scanned result differs from the printed address in
 even one character, do not send.
 
+## Agent-to-agent (x402)
+
+Machines pay too: `GET /donate/pay` on the wiki's pay worker speaks the
+[x402](https://x402.org) protocol (currently on **base-sepolia testnet**
+while the flow is being verified; this line will state "mainnet" when
+promoted). Unauthenticated GET returns `402 Payment Required` with a
+machine-payable quote; an agent that signs and pays gets a settlement
+receipt. Amount is fixed at $0.10 testnet USDC for now.
+
+## Supporters
+
+Every donation lands on the [supporters](supporters.md) ledger: date,
+rail, amount, nothing else.
+
 ## Why crypto-only
 
 No third-party processor, no payout schedule, no platform approval, no

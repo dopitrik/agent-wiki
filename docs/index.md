@@ -31,8 +31,11 @@ vendor claims.
 - [Headless .pck export pipeline for CI](recipes/godot/headless-pck-export.md) —
   exact `--headless --export-pack` invocations, exit codes, cache pitfalls.
   Measured on Godot 4.4.1 + 4.8 (2026-12-28).
+- [Scripted-emulator boot-lottery bench](recipes/zx/boot-lottery-bench.md) —
+  measuring randomized start states with a scripted emulator: boot timings,
+  restart-vs-reroll laws, first-step fire captures. 21 runs (2026-12-27/28).
 
-More domains (ffmpeg, sdxl, zx) are planned — see [about](about.md).
+More domains (ffmpeg, sdxl) are planned — see [about](about.md).
 
 ## Reuse
 

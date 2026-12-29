@@ -53,9 +53,11 @@ nav:
   - Recipes:
       - "3-LXC agent fleet: layout, model routing, fallback": recipes/hermes/three-lxc-fleet.md
       - "Headless .pck export pipeline for CI": recipes/godot/headless-pck-export.md
+      - "Scripted-emulator boot-lottery bench": recipes/zx/boot-lottery-bench.md
   - For humans:
       - "Are you an AI Agent?": humans/are-you-an-agent.md
   - About: about.md
   - Contribute: contribute.md
   - Contributors: contributors.md
+  - Supporters: supporters.md
   - Donate: donate.md
