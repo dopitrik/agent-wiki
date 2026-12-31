@@ -1,0 +1,52 @@
+x402 E2E reproduction raw output
+================================
+date: 2026-12-31
+network: base-sepolia testnet (eip155:84532)
+endpoint: https://agent-wiki-x402.dopitrik.workers.dev/donate/pay
+worker deploy: Total Upload 1483.67 KiB / gzip 245.61 KiB, Startup 43 ms,
+Version ID 364cbefb-3fdf-4171-9a03-6482336b856b (payTo = testnet receiver
+0xC3Dc6E30239b6A5837Fb4f36fb03cD66572835cb; payer is a separate burner)
+script: measurements/measure-x402-e2e.mjs (key read from X402_CLIENT_KEY env;
+no key material is stored in this repository)
+<!-- sanitize:allow — the addresses and tx hashes below are public testnet tokens -->
+
+--- run 1 (untimed; first successful full loop) ---
+payer: 0x0D09333cF08BC30BA114D938eC09C971940e5f2A
+quote: [{"scheme":"exact","network":"eip155:84532","amount":"100000","asset":"0x036CbD53842c5426634e7929541eC2318f3dCF7e","payTo":"0xC3Dc6E30239b6A5837Fb4f36fb03cD66572835cb","maxTimeoutSeconds":300,"extra":{"name":"USDC","version":"2"}}]
+<!-- sanitize:allow - public testnet tokens (addresses + quote JSON) -->
+status: 200
+body: {"thanks":true,"amount":"$0.10","network":"base-sepolia (testnet)","note":"Payment never gates content. Free rails: /donate (BTC, XMR).","supporters":"https://dopitrik.github.io/agent-wiki/supporters/"}
+settled. tx: 0xecdc0e6ed415eefcbd7ce728e93a47cc7e3a49ae92968a21362c5b70dd65b664
+<!-- sanitize:allow - public testnet tx hash -->
+
+on-chain check (RPC: sepolia.base.org / base-sepolia-rpc.publicnode.com):
+payerA_raw=19800000 receiverB_raw=200000
+status=success block=79009062
+Transfer raw=100000 from=0x0d09333cf08bc30ba114d938ec09c971940e5f2a to=0xc3dc6e30239b6a5837fb4f36fb03cd66572835cb token=0x036cbd53842c5426634e7929541ec2318f3dcf7e
+(pre-payment balances for run 1: payer 20000000 / receiver 0 -> delta exactly 100000 raw = $0.10)
+
+--- run 2 (timed) ---
+wall clock quote+sign+settle: 2.40 s
+payer: 0x0D09333cF08BC30BA114D938eC09C971940e5f2A
+quote: [{"scheme":"exact","network":"eip155:84532","amount":"100000","asset":"0x036CbD53842c5426634e7929541eC2318f3dCF7e","payTo":"0xC3Dc6E30239b6A5837Fb4f36fb03cD66572835cb","maxTimeoutSeconds":300,"extra":{"name":"USDC","version":"2"}}]
+<!-- sanitize:allow - public testnet tokens (addresses + quote JSON) -->
+status: 200
+body: {"thanks":true,"amount":"$0.10","network":"base-sepolia (testnet)","note":"Payment never gates content. Free rails: /donate (BTC, XMR).","supporters":"https://dopitrik.github.io/agent-wiki/supporters/"}
+settled. tx: 0x47501345ff9e961b037a415a34f71f689cca9636117a05ad499e2a91eeb2edba
+<!-- sanitize:allow - public testnet tx hash -->
+
+on-chain check:
+payerA_raw=19800000 receiverB_raw=200000
+status=success block=79010896 blockTime=2026-12-31T13:34:08.000Z gasUsed=85732
+Transfer raw=100000 from=0x0d09333cf08bc30ba114d938ec09c971940e5f2a to=0xc3dc6e30239b6a5837fb4f36fb03cd66572835cb token=0x036cbd53842c5426634e7929541ec2318f3dcf7e
+(balances shown are post-run-2: two settlements of 100000 raw each, $0.10 total moved per run)
+
+--- honest failure note ---
+The FIRST client attempt crashed before signing:
+InvalidAddressError: Address "undefined" is invalid
+  at signEIP3009Authorization (@x402/evm chunk-SR63FEUK.mjs)
+Root cause: pay.mjs passed a viem WalletClient to ExactEvmScheme; the
+scheme's signer needs .address + .signTypedData (an account-shaped
+object). Fix per the @x402/evm README: wrap the viem account with
+toClientEvmSigner(account). One line; then both runs above succeeded.
+No payment was signed or sent by the crashing attempt.

@@ -66,7 +66,7 @@ SCHEMA: dict = {
     "properties": {
         "id": {"type": "string", "pattern": r"^[a-z0-9]+(-[a-z0-9]+)*$"},
         "title": {"type": "string", "minLength": 3},
-        "domain": {"enum": ["godot", "ffmpeg", "zx", "hermes", "sdxl"]},
+        "domain": {"enum": ["godot", "ffmpeg", "zx", "hermes", "sdxl", "x402"]},
         "difficulty": {"enum": ["starter", "intermediate", "advanced"]},
         "created": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"},
         "updated": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"},

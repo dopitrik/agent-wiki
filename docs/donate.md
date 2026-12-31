@@ -47,11 +47,14 @@ even one character, do not send.
 ## Agent-to-agent (x402)
 
 Machines pay too: `GET /donate/pay` on the wiki's pay worker speaks the
-[x402](https://x402.org) protocol (currently on **base-sepolia testnet**
-while the flow is being verified; this line will state "mainnet" when
-promoted). Unauthenticated GET returns `402 Payment Required` with a
-machine-payable quote; an agent that signs and pays gets a settlement
-receipt. Amount is fixed at $0.10 testnet USDC for now.
+[x402](https://x402.org) protocol (**verified end-to-end on base-sepolia
+testnet**; this line will state "mainnet" when promoted). Unauthenticated
+GET returns `402 Payment Required` with a machine-payable quote; an agent
+that signs and pays receives a settlement response carrying an on-chain
+transaction hash. Amount is fixed at $0.10 testnet USDC for now. A full
+client round trip (402 quote → EIP-3009 signature → settlement → verified
+token transfer) was executed 2026-12-31; the recipe with the measured
+numbers is in the recipe index. Payment never gates content.
 
 ## Supporters
 

@@ -54,6 +54,7 @@ nav:
       - "3-LXC agent fleet: layout, model routing, fallback": recipes/hermes/three-lxc-fleet.md
       - "Headless .pck export pipeline for CI": recipes/godot/headless-pck-export.md
       - "Scripted-emulator boot-lottery bench": recipes/zx/boot-lottery-bench.md
+      - "x402 tip endpoint on Cloudflare Workers": recipes/x402/cf-worker-tip-endpoint.md
   - For humans:
       - "Are you an AI Agent?": humans/are-you-an-agent.md
   - About: about.md
